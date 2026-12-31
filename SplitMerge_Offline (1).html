@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SplitMerge Offline — Zero-Install Orienteering Results Merger</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f4f6f8;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 24px;
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .nav button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 2px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav button.active {
+      color: #0f172a;
+      border-bottom-color: #c2410c;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-accent {
+      background: #c2410c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+    .btn-accent:hover { background: #9a3412; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-ghost { border-color: transparent; background: transparent; color: #64748b; }
+    .btn-ghost:hover { color: #b91c1c; background: #fef2f2; }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+    }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .meta {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .dropzone {
+      margin-top: 12px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .dropzone.drag {
+      border-color: #c2410c;
+      background: #fff7ed;
+    }
+    .dropzone p { margin: 0; font-size: 13px; font-weight: 600; color: #1e293b; }
+    .dropzone span { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .actions-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .autosave-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input[type="text"], input[type="search"], input[type="date"], select, textarea {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #c2410c;
+      outline-offset: 1px;
+    }
+    .class-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .class-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .class-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 11px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .st-ok { color: #15803d; font-weight: 700; font-size: 12px; }
+    .st-issue { color: #b91c1c; font-weight: 700; font-size: 12px; }
+    .st-run { color: #b45309; font-weight: 700; font-size: 12px; }
+    .conflict-link {
+      background: none;
+      border: none;
+      color: #c2410c;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .empty {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 46px 24px;
+      text-align: center;
+      color: #475569;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    label.field { display: block; font-size: 12px; font-weight: 600; color: #334155; }
+    label.field input, label.field select { width: 100%; margin-top: 5px; }
+    label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; cursor: pointer; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .step-num { font-size: 11px; font-weight: 700; color: #c2410c; margin-bottom: 4px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+      z-index: 60;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .modal textarea { width: 100%; min-height: 210px; font-family: ui-monospace, monospace; font-size: 12px; margin: 12px 0; }
+    .hidden { display: none !important; }
+    .conflict-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .conflict-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }
+    .conflict-box.chosen { border-color: #0f172a; background: #f8fafc; }
+    iframe.preview { width: 100%; height: 620px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; }
+    @media (max-width: 820px) {
+      .grid-2, .settings-grid, .steps, .conflict-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">SplitMerge Offline</div>
+      <nav class="nav" aria-label="Tabs">
+        <button id="tab-live" class="active" type="button">Merge &amp; Live</button>
+        <button id="tab-conflicts" type="button">Conflicts</button>
+        <button id="tab-output" type="button">Output &amp; Settings</button>
+        <button id="tab-help" type="button">Ethernet Steps</button>
+      </nav>
+      <button id="btn-download-top" class="btn btn-primary" type="button">Download liveresults.htm</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LIVE VIEW -->
+    <section id="view-live">
+      <div class="row-between">
+        <div>
+          <h1 id="event-heading">Live Orienteering Results</h1>
+          <p id="summary-line" class="meta">0 classes · 0 finished · 0 total</p>
+        </div>
+        <div class="actions-left">
+          <button id="btn-sample" class="btn btn-sm" type="button">Load sample race</button>
+          <button id="btn-clear-all" class="btn btn-sm btn-ghost" type="button">Clear all</button>
+        </div>
+      </div>
+
+      <!-- Auto-save liveresults.htm bar -->
+      <div class="autosave-bar">
+        <div>
+          <strong style="display:block;font-size:14px;">Auto-save merged <span class="mono">liveresults.htm</span> to disk</strong>
+          <span id="autosave-status" style="font-size:12px;color:#64748b;">
+            Choose where to save liveresults.htm once — every new result overwrites it automatically (Chrome / Edge).
+          </span>
+        </div>
+        <div class="actions-left">
+          <button id="btn-pick-output" class="btn btn-accent" type="button">Choose auto-save liveresults.htm</button>
+          <button id="btn-stop-output" class="btn btn-sm hidden" type="button">Stop auto-save</button>
+        </div>
+      </div>
+
+      <!-- 2 Station Cards -->
+      <div class="grid-2">
+        <section class="card" aria-label="Station 1">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <h2>Computer 1 · Finish A</h2>
+            <span id="s1-meta" class="meta" style="margin:0;">0 runners · Never</span>
+          </div>
+          <div id="s1-drop" class="dropzone" tabindex="0" role="button">
+            <input id="s1-file" type="file" accept=".htm,.html,.csv,.tsv,.txt,.xml" class="hidden" />
+            <p id="s1-drop-title">Drop Station 1 SIME file or click to browse</p>
+            <span id="s1-drop-sub">Supports .htm, .html, .csv, .txt, and IOF .xml</span>
+          </div>
+          <div class="actions">
+            <div class="actions-left">
+              <button id="s1-watch" class="btn btn-sm" type="button">Watch file automatically</button>
+              <button id="s1-paste" class="btn btn-sm" type="button">Paste data</button>
+            </div>
+            <button id="s1-clear" class="btn btn-sm btn-ghost hidden" type="button">Clear</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Station 2">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <h2>Computer 2 · Finish B</h2>
+            <span id="s2-meta" class="meta" style="margin:0;">0 runners · Never</span>
+          </div>
+          <div id="s2-drop" class="dropzone" tabindex="0" role="button">
+            <input id="s2-file" type="file" accept=".htm,.html,.csv,.tsv,.txt,.xml" class="hidden" />
+            <p id="s2-drop-title">Drop Station 2 SIME file or click to browse</p>
+            <span id="s2-drop-sub">Pick from shared folder over Ethernet cable (e.g. \\192.168.10.2\SIME)</span>
+          </div>
+          <div class="actions">
+            <div class="actions-left">
+              <button id="s2-watch" class="btn btn-sm" type="button">Watch file automatically</button>
+              <button id="s2-paste" class="btn btn-sm" type="button">Paste data</button>
+            </div>
+            <button id="s2-clear" class="btn btn-sm btn-ghost hidden" type="button">Clear</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="actions-left" style="flex:1;min-width:220px;">
+          <input id="search-input" type="search" placeholder="Search runner, club, SI..." style="min-width:220px;" />
+          <select id="strategy-select" aria-label="Duplicate merge rule">
+            <option value="latest">Rule: Latest readout wins</option>
+            <option value="valid_first">Rule: Valid OK over error</option>
+            <option value="fastest">Rule: Fastest time wins</option>
+            <option value="station_1">Rule: Prefer Station 1</option>
+            <option value="station_2">Rule: Prefer Station 2</option>
+          </select>
+        </div>
+        <button id="btn-download-inline" class="btn btn-sm" type="button">Save liveresults.htm</button>
+      </div>
+
+      <div id="class-tabs" class="class-tabs"></div>
+      <div id="results-container"></div>
+    </section>
+
+    <!-- CONFLICTS VIEW -->
+    <section id="view-conflicts" class="hidden">
+      <div class="row-between">
+        <div>
+          <h2>Duplicate &amp; conflict resolution</h2>
+          <p class="meta">Runners read on both computers with different times, statuses, or classes.</p>
+        </div>
+      </div>
+      <div id="conflicts-container"></div>
+    </section>
+
+    <!-- OUTPUT & SETTINGS VIEW -->
+    <section id="view-output" class="hidden">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 style="margin-bottom:14px;">Display settings for <span class="mono">liveresults.htm</span></h2>
+        <div class="settings-grid">
+          <label class="field">Event title
+            <input id="set-title" type="text" />
+          </label>
+          <label class="field">Venue
+            <input id="set-venue" type="text" placeholder="Forest Arena" />
+          </label>
+          <label class="field">Subtitle
+            <input id="set-subtitle" type="text" />
+          </label>
+          <label class="field">Date
+            <input id="set-date" type="date" />
+          </label>
+          <label class="field">Auto-refresh interval
+            <select id="set-refresh">
+              <option value="5">Every 5 seconds</option>
+              <option value="10">Every 10 seconds</option>
+              <option value="15">Every 15 seconds</option>
+              <option value="30">Every 30 seconds</option>
+              <option value="60">Every 60 seconds</option>
+              <option value="0">Manual refresh only</option>
+            </select>
+          </label>
+          <label class="field">HTML display theme
+            <select id="set-theme">
+              <option value="arena-light">Arena Light (daylight)</option>
+              <option value="arena-dark">Arena Dark (projector / evening)</option>
+              <option value="compact-print">Compact Print (dense sheet)</option>
+            </select>
+          </label>
+          <label class="field">Duplicate matching key
+            <select id="set-dedupe">
+              <option value="si_then_name">SI Card first, then Name + Class</option>
+              <option value="name_class">Name + Class only</option>
+              <option value="si_only">SI Card only</option>
+            </select>
+          </label>
+          <label class="field">Footer note
+            <input id="set-footer" type="text" />
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;">
+          <label class="check"><input id="chk-club" type="checkbox" /> Show club</label>
+          <label class="check"><input id="chk-si" type="checkbox" /> Show SI card</label>
+          <label class="check"><input id="chk-src" type="checkbox" /> Show source (S1/S2)</label>
+          <label class="check"><input id="chk-nav" type="checkbox" /> Show class jump bar</label>
+          <label class="check"><input id="chk-scroll" type="checkbox" /> Auto-scroll on arena screens</label>
+        </div>
+      </div>
+
+      <div class="row-between" style="margin-bottom:10px;">
+        <span class="meta">Live preview of the exact <span class="mono">liveresults.htm</span> file</span>
+        <button id="btn-download-preview" class="btn btn-primary btn-sm" type="button">Download liveresults.htm</button>
+      </div>
+      <iframe id="preview-frame" class="preview" title="liveresults.htm preview" sandbox=""></iframe>
+    </section>
+
+    <!-- ETHERNET STEPS VIEW -->
+    <section id="view-help" class="hidden">
+      <div class="card">
+        <h2>Zero-install offline setup (just this 1 HTML file + Ethernet cable)</h2>
+        <p class="meta">No Node.js, no Python, no internet, and nothing to install on either laptop.</p>
+        <div class="steps">
+          <div>
+            <div class="step-num">STEP 1 · CONNECT CABLE &amp; SHARE FOLDER</div>
+            <strong>Link Laptop 1 &amp; Laptop 2</strong>
+            <p style="margin:6px 0 0;color:#475569;">
+              Plug any standard Ethernet cable between both laptops. On <strong>Laptop 2</strong>, right-click the folder where SIME saves its results (for example <span class="mono">C:\SIME</span>) &rarr; <strong>Properties &rarr; Sharing &rarr; Share</strong> so Laptop 1 can read it over the cable.
+            </p>
+          </div>
+          <div>
+            <div class="step-num">STEP 2 · WATCH BOTH FILES ON LAPTOP 1</div>
+            <strong>Double-click SplitMerge_Offline.html in Chrome or Edge</strong>
+            <p style="margin:6px 0 0;color:#475569;">
+              Click <strong>Watch file automatically</strong> on <strong>Computer 1</strong> and pick Laptop 1&apos;s SIME file. Then click <strong>Watch file automatically</strong> on <strong>Computer 2</strong> and browse to Laptop 2&apos;s shared SIME file (like <span class="mono">\\Laptop2\SIME\liveresults.htm</span>).
+            </p>
+          </div>
+          <div>
+            <div class="step-num">STEP 3 · AUTO-SAVE &amp; DISPLAY</div>
+            <strong>Pick where to save liveresults.htm</strong>
+            <p style="margin:6px 0 0;color:#475569;">
+              Click <strong>Choose auto-save liveresults.htm</strong> at the top, pick a spot (like your Desktop), and save. Every 2 seconds this page checks both SIME files and updates <span class="mono">liveresults.htm</span> automatically. Open that saved file on your display screen!
+            </p>
+          </div>
+        </div>
+        <p style="margin:18px 0 0;font-size:12px;color:#64748b;">
+          Tip: If Windows asks for IP addresses on the Ethernet cable, set Laptop 1 to <span class="mono">192.168.10.1</span> and Laptop 2 to <span class="mono">192.168.10.2</span> (subnet <span class="mono">255.255.255.0</span>), leaving gateway and DNS blank. Keep Chrome/Edge open during the race so it keeps watching every 2 seconds.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paste Modal -->
+  <div id="paste-modal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="paste-title">Paste SIME results</h2>
+      <p class="meta">Paste HTML, semicolon CSV, IOF XML, or plain text lines copied from SIME.</p>
+      <textarea id="paste-textarea" placeholder="Nr;Nimi;Klubi;SI;Klass;Aeg;Staatus&#10;1;Märt Kõiv;OK Võru;8012115;M21;17:19;OK"></textarea>
+      <div class="actions" style="justify-content:flex-end;">
+        <button id="paste-cancel" class="btn" type="button">Cancel</button>
+        <button id="paste-import" class="btn btn-primary" type="button">Import results</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var STORAGE_KEY = "splitmerge_offline_v1";
+    var state = {
+      settings: {
+        eventTitle: "Live Orienteering Results",
+        eventSubtitle: "Combined readout from two timing stations",
+        eventDate: new Date().toISOString().slice(0, 10),
+        venue: "",
+        refreshIntervalSeconds: 10,
+        conflictStrategy: "latest",
+        dedupeKey: "si_then_name",
+        outputTheme: "arena-light",
+        showClub: true,
+        showSiCard: true,
+        showSource: true,
+        showClassNav: true,
+        enableAutoScroll: false,
+        footerNote: "Preliminary results · Auto-refreshes automatically"
+      },
+      stations: {
+        "1": { label: "Computer 1 · Finish A", entries: [], fileName: null, format: null, encoding: null, updatedAt: null },
+        "2": { label: "Computer 2 · Finish B", entries: [], fileName: null, format: null, encoding: null, updatedAt: null }
+      },
+      manualOverrides: {}
+    };
+
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && parsed.settings) state.settings = Object.assign(state.settings, parsed.settings);
+        if (parsed && parsed.stations) {
+          if (parsed.stations["1"]) state.stations["1"] = Object.assign(state.stations["1"], parsed.stations["1"]);
+          if (parsed.stations["2"]) state.stations["2"] = Object.assign(state.stations["2"], parsed.stations["2"]);
+        }
+        if (parsed && parsed.manualOverrides) state.manualOverrides = parsed.manualOverrides;
+      }
+    } catch (e) {}
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    var watchHandles = { "1": null, "2": null };
+    var watchLastMod = { "1": 0, "2": 0 };
+    var outputHandle = null;
+    var activeTab = "live";
+    var selectedClass = "__all__";
+    var searchQuery = "";
+    var pasteTarget = "1";
+    var toastTimer = null;
+
+    var ENTITIES = {
+      amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
+      otilde: "õ", Otilde: "Õ", auml: "ä", Auml: "Ä", ouml: "ö", Ouml: "Ö",
+      uuml: "ü", Uuml: "Ü", scaron: "š", Scaron: "Š", zcaron: "ž", Zcaron: "Ž",
+      aring: "å", Aring: "Å", oslash: "ø", Oslash: "Ø", aelig: "æ", AElig: "Æ"
+    };
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function decodeEntities(s) {
+      return String(s || "")
+        .replace(/&#(\d+);/g, function (_, d) {
+          var c = parseInt(d, 10);
+          return c > 0 && c <= 0x10ffff ? String.fromCodePoint(c) : "";
+        })
+        .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) {
+          var c = parseInt(h, 16);
+          return c > 0 && c <= 0x10ffff ? String.fromCodePoint(c) : "";
+        })
+        .replace(/&([a-zA-Z]+);/g, function (m, k) { return ENTITIES[k] || m; });
+    }
+
+    function stripTags(html) {
+      return decodeEntities(String(html || "").replace(/<!--[\s\S]*?-->/g, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+    }
+
+    function decodeBytes(bytes) {
+      if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+        return { text: new TextDecoder("utf-8").decode(bytes.subarray(3)), encoding: "utf-8-bom" };
+      }
+      var head = "";
+      for (var i = 0; i < Math.min(bytes.length, 2048); i++) {
+        head += bytes[i] < 128 ? String.fromCharCode(bytes[i]) : " ";
+      }
+      var cm = head.match(/charset\s*=\s*["']?([a-zA-Z0-9_-]+)/i);
+      var dec = cm ? cm[1].toLowerCase() : "";
+      if (dec === "windows-1252" || dec === "cp1252" || dec === "iso-8859-1" || dec === "latin1") {
+        try { return { text: new TextDecoder("windows-1252").decode(bytes), encoding: dec }; } catch (e) {}
+      }
+      try {
+        return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
+      } catch (e) {
+        try { return { text: new TextDecoder("windows-1252").decode(bytes), encoding: "windows-1252" }; }
+        catch (e2) { return { text: new TextDecoder("utf-8").decode(bytes), encoding: "utf-8" }; }
+      }
+    }
+
+    function parseTime(raw) {
+      if (!raw) return null;
+      var c = String(raw).trim().replace(",", ".").replace(/^\+/, "");
+      if (!c || /^[-–—.]+$/.test(c)) return null;
+      if (/^(mp|dq|dsq|dnf|dns|vale|katk|disk|puud|hyl|kesk)/i.test(c)) return null;
+      var hms = c.match(/^(\d{1,2})[:.](\d{2})[:.](\d{2})(?:\.\d+)?$/);
+      if (hms) {
+        var h = +hms[1], m = +hms[2], s = +hms[3];
+        if (m < 60 && s < 60) return h * 3600 + m * 60 + s;
+      }
+      var ms = c.match(/^(\d{1,3})[:.](\d{2})(?:\.\d+)?$/);
+      if (ms) {
+        var m2 = +ms[1], s2 = +ms[2];
+        if (s2 < 60) return m2 * 60 + s2;
+      }
+      if (/^\d{2,5}$/.test(c)) {
+        var secs = +c;
+        if (secs >= 10 && secs < 86400) return secs;
+      }
+      return null;
+    }
+
+    function fmtSec(sec) {
+      if (sec == null || !isFinite(sec) || sec < 0) return "—";
+      var r = Math.round(sec);
+      var h = Math.floor(r / 3600), m = Math.floor((r % 3600) / 60), s = r % 60;
+      var p = function (n) { return String(n).padStart(2, "0"); };
+      return h > 0 ? h + ":" + p(m) + ":" + p(s) : m + ":" + p(s);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "Never";
+      var d = new Date(iso);
+      return isNaN(d.getTime()) ? "Never" : d.toTimeString().slice(0, 8);
+    }
+
+    function parseStatus(raw, timeRaw) {
+      var comb = ((raw || "") + " " + (timeRaw || "")).trim().toLowerCase();
+      if (/\b(mp|mispunch|mis-punch|vale|puuduv|hyl)\b/.test(comb)) return "MP";
+      if (/\b(dsq|dq|disq|disqualified|disk|diskval)\b/.test(comb)) return "DSQ";
+      if (/\b(dnf|katk|katkestas|kesk|didnotfinish)\b/.test(comb)) return "DNF";
+      if (/\b(dns|puudub|ei\s*start|didnotstart|absent)\b/.test(comb)) return "DNS";
+      if (/\b(started|running|rajal|active)\b/.test(comb)) return "STARTED";
+      if (/\b(ok|finished|fin|korras)\b/.test(comb)) return "OK";
+      return parseTime(timeRaw || raw) != null ? "OK" : "UNKNOWN";
+    }
+
+    function statusText(st) {
+      return st === "STARTED" ? "Running" : (st === "UNKNOWN" ? "—" : st);
+    }
+
+    function classifyHeader(raw) {
+      var h = String(raw || "").toLowerCase().replace(/[^a-z0-9õäöüšžåøæ\s-]/gi, "").trim();
+      if (/^(pos|place|pl|rank|koht|sij|plac|#)$/.test(h)) return "pos";
+      if (/^(bib|nr|no|num|stno|number)$/.test(h)) return "bib";
+      if (/^(first\s*name|given|eesnimi)$/.test(h)) return "first";
+      if (/^(last\s*name|surname|family|perenimi)$/.test(h)) return "last";
+      if (/^(name|nimi|runner|athlete|namn|võistleja|voistleja)$/.test(h)) return "name";
+      if (/^(club|org|organisation|team|klubi|seura|klubb|verein)$/.test(h)) return "club";
+      if (/^(si|sicard|si-card|si\s*card|card|chip|kiip|emit|ecard)$/.test(h)) return "si";
+      if (/^(class|klass|category|cat|course|rada|sarja|kl)$/.test(h)) return "class";
+      if (/^(time|result|elapsed|aeg|tulemus|aika|tid|zeit)$/.test(h)) return "time";
+      if (/^(status|state|staatus|tulos)$/.test(h)) return "status";
+      if (h.indexOf("si") !== -1 || h.indexOf("chip") !== -1 || h.indexOf("kiip") !== -1) return "si";
+      if (h.indexOf("club") !== -1 || h.indexOf("klubi") !== -1 || h.indexOf("seura") !== -1) return "club";
+      if (h.indexOf("class") !== -1 || h.indexOf("klass") !== -1 || h.indexOf("sarja") !== -1) return "class";
+      if (h.indexOf("name") !== -1 || h.indexOf("nimi") !== -1) return "name";
+      if (h.indexOf("time") !== -1 || h.indexOf("aeg") !== -1 || h.indexOf("aika") !== -1) return "time";
+      if (h.indexOf("status") !== -1 || h.indexOf("staatus") !== -1) return "status";
+      return "";
+    }
+
+    function classHeading(text) {
+      var clean = String(text || "").replace(/[:\-–—]+\s*$/, "").trim();
+      if (!clean || clean.length > 42) return null;
+      if (/^(pos|place|koht|name|nimi|club|klubi|si|time|aeg|results|tulemused|liveresults)/i.test(clean)) return null;
+      var stripped = clean
+        .replace(/\s*\(\d+[^)]*\)\s*$/, "")
+        .replace(/\s*[-–]\s*\d+[.,]?\d*\s*(?:km|m|kp)\b.*$/i, "")
+        .trim();
+      if (!stripped || stripped.length > 32) return null;
+      if (/^(?:[MNHD]|MN|HD)\s*\d{1,2}[A-Z0-9+-]{0,4}$/i.test(stripped) ||
+          /^(?:rada|course|klass|class|sarja|open|vaba|easy|short|long|sprint)\s*[A-Z0-9+-]{0,8}$/i.test(stripped)) {
+        return stripped;
+      }
+      return null;
+    }
+
+    function parseHeaderRow(cells) {
+      var map = {};
+      var count = 0;
+      cells.forEach(function (c, idx) {
+        var role = classifyHeader(c);
+        if (role && map[role] === undefined) { map[role] = idx; count++; }
+      });
+      if (count >= 2 && (map.name !== undefined || map.first !== undefined || map.last !== undefined || map.si !== undefined)) return map;
+      return null;
+    }
+
+    function inferMap(cells) {
+      var map = {};
+      for (var i = cells.length - 1; i >= 0; i--) {
+        if (parseTime(cells[i]) != null && /[:.]/.test(cells[i])) { map.time = i; break; }
+      }
+      for (var j = 0; j < cells.length; j++) {
+        if (/^(ok|mp|dsq|dq|dnf|dns|vale|katk|puudub|started|running)$/i.test(cells[j].trim())) { map.status = j; break; }
+      }
+      var cur = /^\d{1,3}\.?$/.test((cells[0] || "").trim()) ? 1 : 0;
+      for (var k = cur; k < cells.length; k++) {
+        if (k === map.time || k === map.status) continue;
+        var v = cells[k].trim();
+        if (/^\d{5,9}$/.test(v) && map.si === undefined) map.si = k;
+        else if (map.name === undefined && /[a-zA-ZõäöüšžÕÄÖÜŠŽ]{2,}/.test(v)) map.name = k;
+        else if (map.name !== undefined && map.club === undefined && /[a-zA-ZõäöüšžÕÄÖÜŠŽ]{2,}/.test(v) && v[0] !== "+") map.club = k;
+      }
+      return map;
+    }
+
+    function rowToEntry(cells, map, cls, sid, now) {
+      var get = function (r) { return map[r] !== undefined && map[r] < cells.length ? cells[map[r]].trim() : ""; };
+      var name = get("name") || (get("first") + " " + get("last")).trim();
+      if (!name) return null;
+      var nl = name.toLowerCase();
+      if (nl === "name" || nl === "nimi" || nl === "runner" || nl === "võistleja") return null;
+      if (cells.filter(Boolean).length === 1) return null;
+      var timeRaw = get("time");
+      var st = parseStatus(get("status"), timeRaw);
+      var secs = parseTime(timeRaw);
+      if (st === "UNKNOWN") st = secs != null ? "OK" : "UNKNOWN";
+      return {
+        stationId: sid,
+        bib: get("bib").replace(/[^0-9A-Za-z-]/g, ""),
+        name: name,
+        club: get("club"),
+        siCard: get("si").replace(/[^0-9A-Za-z-]/g, ""),
+        className: get("class") || cls || "Open",
+        timeSeconds: secs,
+        timeFormatted: secs != null ? fmtSec(secs) : statusText(st),
+        status: st,
+        receivedAt: now
+      };
+    }
+
+    function splitCsv(line, delim) {
+      var out = [], cur = "", q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === delim && !q) { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseXml(xml, sid, now) {
+      var entries = [];
+      var doc = new DOMParser().parseFromString(xml, "text/xml");
+      var classNodes = doc.getElementsByTagName("ClassResult");
+      for (var i = 0; i < classNodes.length; i++) {
+        var cb = classNodes[i];
+        var cn = cb.querySelector("Class > Name, ClassShortName");
+        var cls = cn ? cn.textContent.trim() : "Open";
+        var persons = cb.getElementsByTagName("PersonResult");
+        for (var j = 0; j < persons.length; j++) {
+          var pb = persons[j];
+          var given = (pb.querySelector("Given") || {}).textContent || "";
+          var family = (pb.querySelector("Family") || {}).textContent || "";
+          var name = (given + " " + family).trim();
+          if (!name) continue;
+          var club = ((pb.querySelector("Organisation > Name, Club > Name") || {}).textContent || "").trim();
+          var si = ((pb.querySelector("ControlCard, CCardId") || {}).textContent || "").trim();
+          var res = pb.querySelector("Result") || pb;
+          var tRaw = ((res.querySelector("Time") || {}).textContent || "").trim();
+          var sRaw = ((res.querySelector("Status") || {}).textContent || "").trim();
+          var secs = parseTime(tRaw);
+          var stMap = { ok: "OK", missingpunch: "MP", mispunch: "MP", disqualified: "DSQ", didnotfinish: "DNF", didnotstart: "DNS", active: "STARTED" };
+          var st = stMap[sRaw.toLowerCase().replace(/[^a-z]/g, "")] || parseStatus(sRaw, tRaw);
+          entries.push({
+            stationId: sid, bib: "", name: name, club: club, siCard: si, className: cls,
+            timeSeconds: secs, timeFormatted: secs != null ? fmtSec(secs) : statusText(st),
+            status: st, receivedAt: now
+          });
+        }
+      }
+      return { entries: entries, format: "IOF XML" };
+    }
+
+    function parseAny(text, sid, fileName) {
+      var now = new Date().toISOString();
+      var trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
+      if (!trimmed) return { entries: [], format: "Empty" };
+      var lower = (fileName || "").toLowerCase();
+
+      if (lower.endsWith(".xml") || /<(?:ResultList|ClassResult|PersonResult)\b/i.test(trimmed)) {
+        return parseXml(trimmed, sid, now);
+      }
+
+      if (lower.endsWith(".htm") || lower.endsWith(".html") || /<(?:html|table|tr|td|pre|body)\b/i.test(trimmed)) {
+        var clean = trimmed.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+        var tokRe = /(<h[1-5][^>]*>[\s\S]*?<\/h[1-5]>|<caption[^>]*>[\s\S]*?<\/caption>|<tr[^>]*>[\s\S]*?(?=<tr[^>]*>|<\/table>|$)|<p[^>]*>[\s\S]*?<\/p>)/gi;
+        var entries = [], cls = "Open", map = null, m;
+        while ((m = tokRe.exec(clean)) !== null) {
+          var tok = m[1];
+          if (/^<tr/i.test(tok)) {
+            var cells = [], cr = /<(?:td|th)[^>]*>([\s\S]*?)(?=<\/(?:td|th)>|<td|<th|<\/tr>|$)/gi, cm;
+            while ((cm = cr.exec(tok)) !== null) cells.push(stripTags(cm[1]));
+            var ne = cells.filter(Boolean);
+            if (!ne.length) continue;
+            if (ne.length === 1) {
+              var ch = classHeading(ne[0]);
+              if (ch) { cls = ch; map = null; }
+              continue;
+            }
+            var h = parseHeaderRow(cells);
+            if (h) { map = h; continue; }
+            var e = rowToEntry(cells, map || inferMap(cells), cls, sid, now);
+            if (e) entries.push(e);
+          } else {
+            var ch2 = classHeading(stripTags(tok));
+            if (ch2) { cls = ch2; map = null; }
+          }
+        }
+        if (entries.length) return { entries: entries, format: "HTML Table" };
+        trimmed = decodeEntities(clean.replace(/<(?:br|\/p|\/div|\/tr|\/h[1-6])[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "));
+      }
+
+      var lines = trimmed.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(function (l) { return l.trim(); });
+      var sample = lines.slice(0, 8).join("\n");
+      var delim = (sample.split(";").length >= sample.split("\t").length && sample.split(";").length >= sample.split(",").length && sample.indexOf(";") !== -1) ? ";"
+        : (sample.indexOf("\t") !== -1 ? "\t" : ",");
+      var csvEntries = [], csvMap = null, curCls = "Open";
+      for (var i = 0; i < lines.length; i++) {
+        var row = splitCsv(lines[i], delim);
+        if (row.length === 1) {
+          var maybeC = classHeading(row[0]);
+          if (maybeC) curCls = maybeC;
+          continue;
+        }
+        if (!csvMap) {
+          var mh = parseHeaderRow(row);
+          if (mh) { csvMap = mh; continue; }
+        }
+        var ce = rowToEntry(row, csvMap || inferMap(row), curCls, sid, now);
+        if (ce) csvEntries.push(ce);
+      }
+      return { entries: csvEntries, format: "CSV / Text" };
+    }
+
+    function normKey(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function mergeKey(e) {
+      var si = String(e.siCard || "").replace(/[^0-9A-Za-z]/g, "").toLowerCase();
+      var nk = normKey(e.name), ck = normKey(e.className || "open");
+      if (state.settings.dedupeKey === "si_only") return si ? "si:" + si : "nc:" + ck + ":" + nk;
+      if (state.settings.dedupeKey === "name_class") return "nc:" + ck + ":" + nk;
+      return si ? "si:" + si : "nc:" + ck + ":" + nk;
+    }
+
+    var STATUS_RANK = { OK: 1, MP: 2, DSQ: 3, DNF: 4, DNS: 5, STARTED: 6, UNKNOWN: 7 };
+
+    function isValidOk(e) { return e.status === "OK" && e.timeSeconds != null; }
+
+    function pickWinner(a, b) {
+      var st = state.settings.conflictStrategy;
+      if (st === "station_1") return { w: a, r: "Station 1 priority" };
+      if (st === "station_2") return { w: b, r: "Station 2 priority" };
+      if (st === "valid_first") {
+        if (isValidOk(a) && !isValidOk(b)) return { w: a, r: "Valid OK preferred" };
+        if (isValidOk(b) && !isValidOk(a)) return { w: b, r: "Valid OK preferred" };
+      }
+      if (st === "fastest") {
+        if (isValidOk(a) && isValidOk(b)) return a.timeSeconds <= b.timeSeconds ? { w: a, r: "Fastest time" } : { w: b, r: "Fastest time" };
+        if (isValidOk(a)) return { w: a, r: "Valid finish time" };
+        if (isValidOk(b)) return { w: b, r: "Valid finish time" };
+      }
+      if (a.status === "STARTED" && b.status !== "STARTED") return { w: b, r: "Finished readout" };
+      if (b.status === "STARTED" && a.status !== "STARTED") return { w: a, r: "Finished readout" };
+      return (Date.parse(b.receivedAt) || 0) >= (Date.parse(a.receivedAt) || 0)
+        ? { w: b, r: "Latest readout" } : { w: a, r: "Latest readout" };
+    }
+
+    function computeMerged() {
+      var byKey = {};
+      state.stations["1"].entries.forEach(function (e) {
+        var k = mergeKey(e);
+        if (!byKey[k]) byKey[k] = {};
+        byKey[k].s1 = e;
+      });
+      state.stations["2"].entries.forEach(function (e) {
+        var k = mergeKey(e);
+        if (!byKey[k]) byKey[k] = {};
+        byKey[k].s2 = e;
+      });
+
+      var conflicts = [], list = [];
+      Object.keys(byKey).forEach(function (k) {
+        var g = byKey[k], chosen, source, chosenFrom, hasConflict = false;
+        if (g.s1 && g.s2) {
+          source = "both";
+          var differs = g.s1.status !== g.s2.status || g.s1.timeSeconds !== g.s2.timeSeconds || normKey(g.s1.className) !== normKey(g.s2.className);
+          var pref = state.manualOverrides[k];
+          var res = pickWinner(g.s1, g.s2);
+          if (pref === "1") { chosen = g.s1; chosenFrom = "1"; }
+          else if (pref === "2") { chosen = g.s2; chosenFrom = "2"; }
+          else { chosen = res.w; chosenFrom = chosen.stationId; }
+          if (differs) {
+            hasConflict = true;
+            conflicts.push({
+              key: k, name: chosen.name, className: chosen.className, siCard: chosen.siCard,
+              s1: g.s1, s2: g.s2, chosenFrom: chosenFrom,
+              reason: pref ? "Manual choice: Station " + pref : res.r
+            });
+          }
+        } else if (g.s1) { chosen = g.s1; source = "1"; chosenFrom = "1"; }
+        else { chosen = g.s2; source = "2"; chosenFrom = "2"; }
+
+        list.push(Object.assign({}, chosen, {
+          mergeKey: k, source: source, chosenFrom: chosenFrom, hasConflict: hasConflict,
+          placeDisplay: "", behindFormatted: ""
+        }));
+      });
+
+      var byClass = {};
+      list.forEach(function (r) {
+        var c = r.className || "Open";
+        if (!byClass[c]) byClass[c] = [];
+        byClass[c].push(r);
+      });
+
+      var classNames = Object.keys(byClass).sort(function (a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+      });
+
+      var totalFinished = 0;
+      var classes = classNames.map(function (cname) {
+        var runners = byClass[cname].sort(function (a, b) {
+          var ra = STATUS_RANK[a.status] || 7, rb = STATUS_RANK[b.status] || 7;
+          if (ra !== rb) return ra - rb;
+          if (a.status === "OK" && b.status === "OK") {
+            return (a.timeSeconds == null ? 1e9 : a.timeSeconds) - (b.timeSeconds == null ? 1e9 : b.timeSeconds);
+          }
+          return a.name.localeCompare(b.name);
+        });
+        var leader = null, lastTime = null, lastPlace = 0, fin = 0;
+        runners.forEach(function (r, idx) {
+          if (r.status === "OK" && r.timeSeconds != null) {
+            fin++; totalFinished++;
+            if (leader == null) leader = r.timeSeconds;
+            if (lastTime != null && r.timeSeconds === lastTime) r.placeDisplay = lastPlace + ".";
+            else { lastPlace = idx + 1; lastTime = r.timeSeconds; r.placeDisplay = lastPlace + "."; }
+            var diff = r.timeSeconds - leader;
+            r.behindFormatted = diff === 0 ? "—" : "+" + fmtSec(diff);
+          } else {
+            r.placeDisplay = r.status === "STARTED" ? "" : statusText(r.status);
+          }
+        });
+        return { className: cname, totalCount: runners.length, finishedCount: fin, runners: runners };
+      });
+
+      return { classes: classes, conflicts: conflicts, totalRunners: list.length, totalFinished: totalFinished };
+    }
+
+    function buildLiveHtml(merged) {
+      var st = state.settings;
+      var isDark = st.outputTheme === "arena-dark";
+      var isCompact = st.outputTheme === "compact-print";
+      var ref = Math.max(0, Math.min(300, parseInt(st.refreshIntervalSeconds, 10) || 0));
+      var c = isDark
+        ? { bg: "#0b1120", surf: "#111827", bdr: "#1f2937", txt: "#f1f5f9", mut: "#94a3b8", acc: "#f97316", alt: "#0f172a", ok: "#4ade80", iss: "#f87171", run: "#fbbf24" }
+        : { bg: isCompact ? "#fff" : "#f4f6f8", surf: "#fff", bdr: "#e2e8f0", txt: "#0f172a", mut: "#64748b", acc: "#c2410c", alt: "#f8fafc", ok: "#15803d", iss: "#b91c1c", run: "#b45309" };
+
+      var nav = st.showClassNav && merged.classes.length
+        ? '<nav class="cnav">' + merged.classes.map(function (cl) {
+            return '<a href="#cls-' + esc(cl.className.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + '">' + esc(cl.className) + ' (' + cl.finishedCount + '/' + cl.totalCount + ')</a>';
+          }).join("") + '</nav>'
+        : "";
+
+      var blocks = merged.classes.length === 0
+        ? '<div class="empty">Waiting for results from Computer 1 and Computer 2.</div>'
+        : merged.classes.map(function (cl) {
+            var rows = cl.runners.map(function (r) {
+              var cls = r.status === "OK" ? "ok" : (r.status === "STARTED" ? "run" : "iss");
+              var src = r.source === "both" ? "S1+S2" : "S" + r.source;
+              return '<tr>' +
+                '<td class="r num">' + esc(r.placeDisplay || "—") + '</td>' +
+                '<td><strong>' + esc(r.name) + '</strong></td>' +
+                (st.showClub ? '<td>' + esc(r.club || "—") + '</td>' : '') +
+                (st.showSiCard ? '<td class="r num mut">' + esc(r.siCard || "—") + '</td>' : '') +
+                '<td class="r num"><strong>' + esc(r.timeFormatted) + '</strong></td>' +
+                '<td class="r num mut">' + esc(r.behindFormatted) + '</td>' +
+                '<td class="c ' + cls + '">' + esc(statusText(r.status)) + '</td>' +
+                (st.showSource ? '<td class="c num mut">' + esc(src) + '</td>' : '') +
+                '</tr>';
+            }).join("");
+            return '<section class="blk" id="cls-' + esc(cl.className.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + '">' +
+              '<div class="bhead"><h2>' + esc(cl.className) + '</h2><span>' + cl.finishedCount + ' finished · ' + cl.totalCount + ' total</span></div>' +
+              '<table><thead><tr><th class="r">Pos</th><th>Name</th>' +
+              (st.showClub ? '<th>Club</th>' : '') +
+              (st.showSiCard ? '<th class="r">SI Card</th>' : '') +
+              '<th class="r">Time</th><th class="r">Behind</th><th class="c">Status</th>' +
+              (st.showSource ? '<th class="c">Src</th>' : '') +
+              '</tr></thead><tbody>' + rows + '</tbody></table></section>';
+          }).join("");
+
+      var updatedStr = new Date().toTimeString().slice(0, 8);
+      var subLine = [st.eventSubtitle, st.venue, st.eventDate].filter(Boolean).join(" · ");
+      var autoJs = st.enableAutoScroll
+        ? 'var d=1,p=false;window.addEventListener("wheel",function(){p=true;},{passive:true});setInterval(function(){if(p)return;var m=document.documentElement.scrollHeight-window.innerHeight;if(m<=10)return;var n=window.scrollY+d;if(n>=m)d=-1;if(n<=0)d=1;window.scrollTo(0,n);},35);'
+        : '';
+
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        (ref > 0 ? '<meta http-equiv="refresh" content="' + ref + '">' : '') +
+        '<title>' + esc(st.eventTitle) + ' — Live Results</title><style>' +
+        '*{box-sizing:border-box}body{margin:0;background:' + c.bg + ';color:' + c.txt + ';font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:' + (isCompact ? '13px' : '15px') + '}' +
+        '.top{background:#0f172a;color:#f8fafc;border-bottom:3px solid ' + c.acc + ';padding:18px 24px}' +
+        '.top-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}' +
+        'h1{margin:0;font-size:26px}.sub{margin:4px 0 0;font-size:13px;color:#cbd5e1}.clk{font-family:ui-monospace,monospace;font-size:16px;font-weight:700;text-align:right}' +
+        '.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}.cnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}' +
+        '.cnav a{text-decoration:none;color:' + c.txt + ';background:' + c.surf + ';border:1px solid ' + c.bdr + ';padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600}' +
+        '.blk{background:' + c.surf + ';border:1px solid ' + c.bdr + ';border-radius:8px;margin-bottom:18px;overflow:hidden}' +
+        '.bhead{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px;background:' + c.alt + ';border-bottom:1px solid ' + c.bdr + '}' +
+        '.bhead h2{margin:0;font-size:17px}.bhead span{font-size:12px;color:' + c.mut + '}' +
+        'table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:' + c.mut + ';padding:7px 12px;border-bottom:1px solid ' + c.bdr + '}' +
+        'td{padding:7px 12px;border-bottom:1px solid ' + c.bdr + '}tr:last-child td{border-bottom:none}tr:nth-child(even){background:' + c.alt + '}' +
+        '.r{text-align:right}.c{text-align:center}.num{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}.mut{color:' + c.mut + '}' +
+        '.ok{color:' + c.ok + ';font-weight:700;font-size:12px}.iss{color:' + c.iss + ';font-weight:700;font-size:12px}.run{color:' + c.run + ';font-weight:700;font-size:12px}' +
+        '.empty{background:' + c.surf + ';border:1px solid ' + c.bdr + ';border-radius:8px;padding:42px;text-align:center;color:' + c.mut + '}' +
+        'footer{max-width:1180px;margin:0 auto;padding:14px 24px 32px;font-size:12px;color:' + c.mut + ';display:flex;justify-content:space-between;border-top:1px solid ' + c.bdr + '}' +
+        '</style></head><body>' +
+        '<header class="top"><div class="top-in"><div><h1>' + esc(st.eventTitle) + '</h1><p class="sub">' + esc(subLine) + '</p></div>' +
+        '<div class="clk">' + esc(updatedStr) + '<div style="font-size:11px;font-weight:400;color:#cbd5e1">' + (ref > 0 ? 'Auto-refresh ' + ref + 's' : 'Manual refresh') + '</div></div></div></header>' +
+        '<main class="wrap">' + nav + blocks + '</main>' +
+        '<footer><span>' + esc(st.footerNote) + '</span><span>Updated ' + esc(updatedStr) + '</span></footer>' +
+        (autoJs ? '<script>' + autoJs + '<\/script>' : '') +
+        '</body></html>';
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 3200);
+    }
+
+    function downloadHtml(html) {
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "liveresults.htm";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    async function writeAutoOutput(merged) {
+      if (!outputHandle) return;
+      try {
+        var html = buildLiveHtml(merged);
+        var writable = await outputHandle.createWritable();
+        await writable.write(html);
+        await writable.close();
+        document.getElementById("autosave-status").textContent =
+          "Auto-saving to " + outputHandle.name + " · Last saved " + new Date().toTimeString().slice(0, 8);
+      } catch (err) {
+        document.getElementById("autosave-status").textContent =
+          "Auto-save paused — click Choose auto-save liveresults.htm again.";
+        outputHandle = null;
+        document.getElementById("btn-stop-output").classList.add("hidden");
+      }
+    }
+
+    function el(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function render() {
+      var merged = computeMerged();
+      document.getElementById("event-heading").textContent = state.settings.eventTitle;
+      document.getElementById("summary-line").textContent =
+        merged.classes.length + " classes · " + merged.totalFinished + " finished · " + merged.totalRunners + " total" +
+        (merged.conflicts.length ? " · " + merged.conflicts.length + " conflicts" : "");
+      document.getElementById("tab-conflicts").textContent =
+        merged.conflicts.length ? "Conflicts (" + merged.conflicts.length + ")" : "Conflicts";
+
+      ["1", "2"].forEach(function (sid) {
+        var s = state.stations[sid];
+        document.getElementById("s" + sid + "-meta").textContent = s.entries.length + " runners · " + fmtTime(s.updatedAt);
+        document.getElementById("s" + sid + "-drop-title").textContent = s.fileName
+          ? "Loaded: " + s.fileName + " (drop new file to update)"
+          : "Drop Station " + sid + " SIME file or click to browse";
+        document.getElementById("s" + sid + "-clear").classList.toggle("hidden", s.entries.length === 0);
+        document.getElementById("s" + sid + "-watch").textContent = watchHandles[sid]
+          ? "Stop watching " + watchHandles[sid].name
+          : "Watch file automatically";
+      });
+
+      // Class tabs
+      var tabsEl = document.getElementById("class-tabs");
+      tabsEl.replaceChildren();
+      if (merged.classes.length) {
+        var allBtn = el("button", "tab-btn" + (selectedClass === "__all__" ? " active" : ""), "All (" + merged.totalRunners + ")");
+        allBtn.type = "button";
+        allBtn.onclick = function () { selectedClass = "__all__"; render(); };
+        tabsEl.appendChild(allBtn);
+        merged.classes.forEach(function (cl) {
+          var b = el("button", "tab-btn" + (selectedClass === cl.className ? " active" : ""), cl.className + " (" + cl.finishedCount + "/" + cl.totalCount + ")");
+          b.type = "button";
+          b.onclick = function () { selectedClass = cl.className; render(); };
+          tabsEl.appendChild(b);
+        });
+      }
+
+      // Results table (strictly safe textContent nodes!)
+      var rc = document.getElementById("results-container");
+      rc.replaceChildren();
+      var q = searchQuery.trim().toLowerCase();
+      if (!merged.classes.length) {
+        var emp = el("div", "empty");
+        emp.appendChild(el("h2", "", "No results merged yet"));
+        emp.appendChild(el("p", "meta", "Drop or watch SIME files from Computer 1 and Computer 2 above to generate liveresults.htm."));
+        rc.appendChild(emp);
+      } else {
+        merged.classes.forEach(function (cl) {
+          if (selectedClass !== "__all__" && selectedClass !== cl.className) return;
+          var rows = cl.runners.filter(function (r) {
+            return !q || (r.name + " " + r.club + " " + r.siCard + " " + r.className).toLowerCase().indexOf(q) !== -1;
+          });
+          if (!rows.length) return;
+          var card = el("div", "class-card");
+          var head = el("div", "class-head");
+          head.appendChild(el("h2", "", cl.className));
+          head.appendChild(el("span", "meta", cl.finishedCount + " finished · " + cl.totalCount + " total"));
+          card.appendChild(head);
+          var tw = el("div", "table-wrap");
+          var tbl = el("table");
+          var thead = el("thead");
+          var htr = el("tr");
+          [["Pos", "right"], ["Name", ""], ["Club", ""], ["SI Card", "right"], ["Time", "right"], ["Behind", "right"], ["Status", "center"], ["Source", "center"]].forEach(function (h) {
+            htr.appendChild(el("th", h[1], h[0]));
+          });
+          thead.appendChild(htr);
+          tbl.appendChild(thead);
+          var tbody = el("tbody");
+          rows.forEach(function (r) {
+            var tr = el("tr");
+            tr.appendChild(el("td", "right mono", r.placeDisplay || "—"));
+            tr.appendChild(el("td", "", r.name));
+            tr.appendChild(el("td", "", r.club || "—"));
+            tr.appendChild(el("td", "right mono", r.siCard || "—"));
+            var tdTime = el("td", "right mono", r.timeFormatted);
+            tdTime.style.fontWeight = "700";
+            tr.appendChild(tdTime);
+            tr.appendChild(el("td", "right mono", r.behindFormatted));
+            var stCls = r.status === "OK" ? "st-ok" : (r.status === "STARTED" ? "st-run" : "st-issue");
+            tr.appendChild(el("td", "center " + stCls, statusText(r.status)));
+            var tdSrc = el("td", "center");
+            if (r.hasConflict) {
+              var cb = el("button", "conflict-link", "Conflict");
+              cb.type = "button";
+              cb.onclick = function () { switchTab("conflicts"); };
+              tdSrc.appendChild(cb);
+            } else {
+              tdSrc.appendChild(el("span", "mono", r.source === "both" ? "S1+S2" : "S" + r.source));
+            }
+            tr.appendChild(tdSrc);
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          tw.appendChild(tbl);
+          card.appendChild(tw);
+          rc.appendChild(card);
+        });
+      }
+
+      // Conflicts view
+      var cc = document.getElementById("conflicts-container");
+      cc.replaceChildren();
+      if (!merged.conflicts.length) {
+        var ce = el("div", "empty");
+        ce.appendChild(el("p", "", "No conflicting readouts detected between Computer 1 and Computer 2."));
+        cc.appendChild(ce);
+      } else {
+        merged.conflicts.forEach(function (cf) {
+          var card = el("div", "card");
+          card.style.marginBottom = "12px";
+          card.appendChild(el("h2", "", cf.name + " · " + cf.className));
+          card.appendChild(el("p", "meta", "Active: " + cf.reason));
+          var grid = el("div", "conflict-grid");
+          [["1", cf.s1], ["2", cf.s2]].forEach(function (pair) {
+            var sid = pair[0], e = pair[1];
+            var box = el("div", "conflict-box" + (cf.chosenFrom === sid ? " chosen" : ""));
+            box.appendChild(el("div", "meta", "Computer " + sid));
+            var t = el("div", "mono", e.timeFormatted + " " + statusText(e.status));
+            t.style.fontSize = "18px"; t.style.fontWeight = "700"; t.style.marginTop = "4px";
+            box.appendChild(t);
+            var btn = el("button", "btn btn-sm" + (cf.chosenFrom === sid ? " btn-primary" : ""), cf.chosenFrom === sid ? "Selected" : "Use Station " + sid);
+            btn.type = "button";
+            btn.style.marginTop = "10px";
+            btn.onclick = function () {
+              state.manualOverrides[cf.key] = sid;
+              saveLocal();
+              render();
+              writeAutoOutput(computeMerged());
+              showToast("Selected Station " + sid + " for " + cf.name);
+            };
+            box.appendChild(btn);
+            grid.appendChild(box);
+          });
+          card.appendChild(grid);
+          cc.appendChild(card);
+        });
+      }
+
+      if (activeTab === "output") {
+        document.getElementById("preview-frame").srcdoc = buildLiveHtml(merged);
+      }
+      saveLocal();
+    }
+
+    function applyFileText(sid, text, fileName, encoding) {
+      var res = parseAny(text, sid, fileName);
+      state.stations[sid].entries = res.entries;
+      state.stations[sid].fileName = fileName;
+      state.stations[sid].format = res.format;
+      state.stations[sid].encoding = encoding || "utf-8";
+      state.stations[sid].updatedAt = new Date().toISOString();
+      render();
+      var merged = computeMerged();
+      writeAutoOutput(merged);
+      showToast("Station " + sid + ": loaded " + res.entries.length + " runners (" + res.format + ")");
+    }
+
+    async function readBrowserFile(sid, file) {
+      var buf = await file.arrayBuffer();
+      var dec = decodeBytes(new Uint8Array(buf));
+      applyFileText(sid, dec.text, file.name, dec.encoding);
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      ["live", "conflicts", "output", "help"].forEach(function (t) {
+        document.getElementById("tab-" + t).classList.toggle("active", t === id);
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== id);
+      });
+      if (id === "output") render();
+    }
+
+    ["live", "conflicts", "output", "help"].forEach(function (t) {
+      document.getElementById("tab-" + t).onclick = function () { switchTab(t); };
+    });
+
+    ["1", "2"].forEach(function (sid) {
+      var dz = document.getElementById("s" + sid + "-drop");
+      var inp = document.getElementById("s" + sid + "-file");
+      dz.onclick = function () { inp.click(); };
+      dz.ondragover = function (e) { e.preventDefault(); dz.classList.add("drag"); };
+      dz.ondragleave = function () { dz.classList.remove("drag"); };
+      dz.ondrop = function (e) {
+        e.preventDefault(); dz.classList.remove("drag");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) readBrowserFile(sid, e.dataTransfer.files[0]);
+      };
+      inp.onchange = function () {
+        if (inp.files && inp.files[0]) readBrowserFile(sid, inp.files[0]);
+        inp.value = "";
+      };
+      document.getElementById("s" + sid + "-clear").onclick = function () {
+        state.stations[sid].entries = [];
+        state.stations[sid].fileName = null;
+        state.stations[sid].updatedAt = null;
+        render();
+        writeAutoOutput(computeMerged());
+      };
+      document.getElementById("s" + sid + "-paste").onclick = function () {
+        pasteTarget = sid;
+        document.getElementById("paste-title").textContent = "Paste SIME results into Computer " + sid;
+        document.getElementById("paste-textarea").value = "";
+        document.getElementById("paste-modal").classList.remove("hidden");
+      };
+      document.getElementById("s" + sid + "-watch").onclick = async function () {
+        if (watchHandles[sid]) {
+          watchHandles[sid] = null;
+          watchLastMod[sid] = 0;
+          render();
+          showToast("Stopped watching Station " + sid);
+          return;
+        }
+        if (!window.showOpenFilePicker) {
+          showToast("Use Chrome or Edge for automatic file watching, or drop the file manually.");
+          return;
+        }
+        try {
+          var handles = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: "SIME results", accept: { "text/html": [".htm", ".html"], "text/csv": [".csv"], "text/plain": [".txt", ".tsv"], "application/xml": [".xml"] } }]
+          });
+          if (handles && handles[0]) {
+            watchHandles[sid] = handles[0];
+            watchLastMod[sid] = 0;
+            var f = await handles[0].getFile();
+            watchLastMod[sid] = f.lastModified;
+            await readBrowserFile(sid, f);
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") showToast("Could not open file picker.");
+        }
+      };
+    });
+
+    // Poll watched files every 2 seconds
+    setInterval(async function () {
+      for (var i = 0; i < 2; i++) {
+        var sid = i === 0 ? "1" : "2";
+        var h = watchHandles[sid];
+        if (!h) continue;
+        try {
+          var f = await h.getFile();
+          if (f.lastModified !== watchLastMod[sid]) {
+            watchLastMod[sid] = f.lastModified;
+            await readBrowserFile(sid, f);
+          }
+        } catch (e) {
+          watchHandles[sid] = null;
+          render();
+          showToast("Lost access to Station " + sid + " watched file.");
+        }
+      }
+    }, 2000);
+
+    // Auto-save liveresults.htm picker
+    document.getElementById("btn-pick-output").onclick = async function () {
+      if (!window.showSaveFilePicker) {
+        showToast("Use Chrome or Edge for auto-save, or click Download liveresults.htm.");
+        return;
+      }
+      try {
+        outputHandle = await window.showSaveFilePicker({
+          suggestedName: "liveresults.htm",
+          types: [{ description: "HTML Live Results", accept: { "text/html": [".htm", ".html"] } }]
+        });
+        document.getElementById("btn-stop-output").classList.remove("hidden");
+        await writeAutoOutput(computeMerged());
+        showToast("Auto-saving directly to " + outputHandle.name);
+      } catch (err) {
+        if (err && err.name !== "AbortError") showToast("Could not pick output file.");
+      }
+    };
+    document.getElementById("btn-stop-output").onclick = function () {
+      outputHandle = null;
+      document.getElementById("btn-stop-output").classList.add("hidden");
+      document.getElementById("autosave-status").textContent = "Auto-save stopped.";
+    };
+
+    // Paste modal
+    document.getElementById("paste-cancel").onclick = function () { document.getElementById("paste-modal").classList.add("hidden"); };
+    document.getElementById("paste-import").onclick = function () {
+      var txt = document.getElementById("paste-textarea").value;
+      if (txt.trim()) applyFileText(pasteTarget, txt, "pasted-s" + pasteTarget + ".txt", "utf-8");
+      document.getElementById("paste-modal").classList.add("hidden");
+    };
+
+    // Download buttons
+    ["btn-download-top", "btn-download-inline", "btn-download-preview"].forEach(function (id) {
+      document.getElementById(id).onclick = function () {
+        downloadHtml(buildLiveHtml(computeMerged()));
+        showToast("Downloaded liveresults.htm");
+      };
+    });
+
+    // Search & strategy
+    document.getElementById("search-input").oninput = function (e) { searchQuery = e.target.value; render(); };
+    document.getElementById("strategy-select").value = state.settings.conflictStrategy;
+    document.getElementById("strategy-select").onchange = function (e) {
+      state.settings.conflictStrategy = e.target.value;
+      render();
+      writeAutoOutput(computeMerged());
+    };
+
+    // Sample & Clear All
+    document.getElementById("btn-sample").onclick = function () {
+      state.settings.eventTitle = "Tartu Kevad Sprint";
+      state.settings.venue = "Toomemägi Park";
+      applyFileText("1", "<h2>M21</h2><table><tr><th>Pos</th><th>Name</th><th>Club</th><th>SI</th><th>Time</th><th>Status</th></tr><tr><td>1</td><td>Timo Sild</td><td>EKJ SK</td><td>8012041</td><td>16:24</td><td>OK</td></tr><tr><td>2</td><td>Märt Kõiv</td><td>OK Võru</td><td>8012115</td><td>17:19</td><td>OK</td></tr><tr><td>-</td><td>Sander Väli</td><td>OK Põlva Kobras</td><td>8012330</td><td>18:12</td><td>MP</td></tr></table><h2>N21</h2><table><tr><th>Pos</th><th>Name</th><th>Club</th><th>SI</th><th>Time</th><th>Status</th></tr><tr><td>1</td><td>Kerttu Aru</td><td>OK Võru</td><td>8045044</td><td>18:02</td><td>OK</td></tr></table>", "sime_com3.htm", "utf-8");
+      applyFileText("2", "Name;Club;SI;Class;Time;Status\nKenny Kivikas;OK Ilves;8012099;M21;16:11;OK\nSander Väli;OK Põlva Kobras;8012330;M21;18:12;OK\nKerttu Aru;OK Võru;8045044;N21;17:54;OK\nEvely Kaasiku;JOKA;8045021;N21;16:47;OK", "sime_com4.csv", "utf-8");
+      syncSettingsInputs();
+    };
+    document.getElementById("btn-clear-all").onclick = function () {
+      state.stations["1"].entries = []; state.stations["1"].fileName = null; state.stations["1"].updatedAt = null;
+      state.stations["2"].entries = []; state.stations["2"].fileName = null; state.stations["2"].updatedAt = null;
+      state.manualOverrides = {};
+      render();
+      writeAutoOutput(computeMerged());
+      showToast("Cleared all results");
+    };
+
+    // Settings bindings
+    function syncSettingsInputs() {
+      var st = state.settings;
+      document.getElementById("set-title").value = st.eventTitle;
+      document.getElementById("set-venue").value = st.venue;
+      document.getElementById("set-subtitle").value = st.eventSubtitle;
+      document.getElementById("set-date").value = st.eventDate;
+      document.getElementById("set-refresh").value = String(st.refreshIntervalSeconds);
+      document.getElementById("set-theme").value = st.outputTheme;
+      document.getElementById("set-dedupe").value = st.dedupeKey;
+      document.getElementById("set-footer").value = st.footerNote;
+      document.getElementById("chk-club").checked = st.showClub;
+      document.getElementById("chk-si").checked = st.showSiCard;
+      document.getElementById("chk-src").checked = st.showSource;
+      document.getElementById("chk-nav").checked = st.showClassNav;
+      document.getElementById("chk-scroll").checked = st.enableAutoScroll;
+    }
+    syncSettingsInputs();
+
+    function bindSetting(id, key, isBool, isNum) {
+      var node = document.getElementById(id);
+      node.addEventListener(isBool ? "change" : "input", function () {
+        state.settings[key] = isBool ? node.checked : (isNum ? parseInt(node.value, 10) : node.value);
+        render();
+        writeAutoOutput(computeMerged());
+      });
+    }
+    bindSetting("set-title", "eventTitle");
+    bindSetting("set-venue", "venue");
+    bindSetting("set-subtitle", "eventSubtitle");
+    bindSetting("set-date", "eventDate");
+    bindSetting("set-refresh", "refreshIntervalSeconds", false, true);
+    bindSetting("set-theme", "outputTheme");
+    bindSetting("set-dedupe", "dedupeKey");
+    bindSetting("set-footer", "footerNote");
+    bindSetting("chk-club", "showClub", true);
+    bindSetting("chk-si", "showSiCard", true);
+    bindSetting("chk-src", "showSource", true);
+    bindSetting("chk-nav", "showClassNav", true);
+    bindSetting("chk-scroll", "enableAutoScroll", true);
+
+    render();
+  })();
+  </script>
+</body>
+</html>
