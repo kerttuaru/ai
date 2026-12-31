@@ -1,0 +1,47 @@
+SPLITMERGE LIVE — OFFLINE ETHERNET CABLE GUIDE (NO INTERNET)
+============================================================
+
+BEFORE THE EVENT (while you still have internet)
+------------------------------------------------
+1. Install Node.js LTS on Laptop 1 (https://nodejs.org).
+2. Double-click SETUP_FIRST_TIME.bat once and wait until it says [DONE].
+3. Test starting START_OFFLINE.bat once so you know it opens cleanly.
+
+
+ON RACE DAY (100% offline, Ethernet cable between Laptop 1 & Laptop 2)
+----------------------------------------------------------------------
+STEP 1 — Plug in the Ethernet cable
+  Connect Laptop 1 and Laptop 2 directly with any standard Ethernet cable.
+  (Optional, recommended) Set static IPv4 addresses on Ethernet adapter:
+    - Laptop 1 (Main): IP 192.168.10.1   Subnet 255.255.255.0
+    - Laptop 2:        IP 192.168.10.2   Subnet 255.255.255.0
+  Leave Gateway and DNS blank.
+
+STEP 2 — Start SplitMerge Live on Laptop 1
+  Double-click START_OFFLINE.bat on Laptop 1.
+  Keep the black window open during the whole race.
+  Your browser will open http://localhost:3000 automatically.
+
+STEP 3 — Connect BOTH SIME readout computers (pick ONE easy method)
+
+  METHOD A (Easiest — Laptop 2 doesn't even need a browser or script)
+  - On Laptop 2, share the SIME output folder (Right-click -> Properties
+    -> Sharing -> Share) so it is visible at \\192.168.10.2\SIME
+  - On Laptop 1, open the "Stations & Scripts" tab in SplitMerge Live:
+      * Station 1 path:   C:\SIME\liveresults.htm
+      * Station 2 path:   \\192.168.10.2\SIME\liveresults.htm
+      * Auto-save output: C:\SIME\merged\liveresults.htm
+  - Click "Start auto-sync". SplitMerge Live reads both files every
+    2 seconds and saves one combined liveresults.htm automatically!
+
+  METHOD B (If you prefer not to share Windows folders)
+  - On Laptop 1, make sure Windows Firewall allows Node.js / port 3000.
+  - On Laptop 2, open the browser and go to:
+      http://192.168.10.1:3000/upload/2
+  - Click "Watch local SIME file automatically" and pick Laptop 2's file.
+    (Or download watch_station_2.ps1 from "Stations & Scripts" and run it.)
+
+STEP 4 — Show the combined live results on your display screen
+  Open http://localhost:3000/liveresults.htm on your big screen / TV.
+  (Or open your auto-saved liveresults.htm file directly from disk.)
+  It automatically refreshes every 10 seconds with both computers merged!

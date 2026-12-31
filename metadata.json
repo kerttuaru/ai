@@ -1,0 +1,6 @@
+{
+  "name": "SplitMerge Live",
+  "description": "Orienteering results merger that combines live SIME outputs from two readout computers into one auto-refreshing liveresults.htm file.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

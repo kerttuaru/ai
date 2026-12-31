@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "eventTitle": "Live Orienteering Results",
+    "eventSubtitle": "Combined readout from two timing stations",
+    "eventDate": "2026-12-31",
+    "venue": "",
+    "refreshIntervalSeconds": 10,
+    "conflictStrategy": "latest",
+    "dedupeKey": "si_then_name",
+    "outputTheme": "arena-light",
+    "showClub": true,
+    "showSiCard": true,
+    "showSource": true,
+    "showClockTimes": false,
+    "showBib": false,
+    "showClassNav": true,
+    "enableAutoScroll": false,
+    "autoScrollSpeed": 35,
+    "footerNote": "Preliminary results · Auto-refreshes automatically"
+  },
+  "stations": {
+    "1": {
+      "id": "1",
+      "label": "Computer 1 · Finish A",
+      "comPort": "COM3",
+      "lastFileName": null,
+      "lastUpdatedAt": null,
+      "lastFormat": null,
+      "lastEncoding": null,
+      "entryCount": 0,
+      "uploadCount": 0
+    },
+    "2": {
+      "id": "2",
+      "label": "Computer 2 · Finish B",
+      "comPort": "COM4",
+      "lastFileName": null,
+      "lastUpdatedAt": null,
+      "lastFormat": null,
+      "lastEncoding": null,
+      "entryCount": 0,
+      "uploadCount": 0
+    }
+  },
+  "entriesByStation": {
+    "1": [],
+    "2": []
+  },
+  "manualEntries": [],
+  "manualOverrides": {},
+  "uploadLog": [],
+  "offlineConfig": {
+    "station1FilePath": "",
+    "station2FilePath": "",
+    "outputFilePath": "",
+    "watchEnabled": false,
+    "pollSeconds": 1
+  },
+  "lastMergedAt": "2026-12-31T18:28:56.315Z"
+}
